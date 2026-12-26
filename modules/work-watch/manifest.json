@@ -1,0 +1,45 @@
+{
+  "name": "work-watch",
+  "title": "Наблюдение за работой",
+  "version": "1.0.0",
+  "description": "Получение контекста работы по снимкам экрана. Требует разрешения пользователя.",
+  "permissions": [
+    "read_system",
+    "screen"
+  ],
+  "sensor": [
+    "python3",
+    "sensor.py"
+  ],
+  "tools": [
+    "python3",
+    "tools.py"
+  ],
+  "test": [
+    "python3",
+    "-B",
+    "-m",
+    "unittest",
+    "-q"
+  ],
+  "operations": {
+    "summary": {
+      "action": "summary",
+      "effect": "read",
+      "confirm": "result",
+      "retry": "read"
+    },
+    "recent_days": {
+      "action": "recent_days",
+      "effect": "read",
+      "confirm": "result",
+      "retry": "read"
+    },
+    "screen_text": {
+      "action": "screen_text",
+      "effect": "local",
+      "confirm": "result",
+      "retry": "never"
+    }
+  }
+}

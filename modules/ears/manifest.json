@@ -1,0 +1,58 @@
+{
+  "name": "ears",
+  "title": "Уши: звук компьютера и микрофон",
+  "version": "1.0.0",
+  "description": "Анализ аудио и распознавание речи.",
+  "permissions": [
+    "exec",
+    "microphone",
+    "read_system"
+  ],
+  "tools": [
+    "python3",
+    "tools.py"
+  ],
+  "test": [
+    "python3",
+    "-B",
+    "-m",
+    "unittest",
+    "-q"
+  ],
+  "settings": [
+    {
+      "key": "mic_enabled",
+      "file": "config.json",
+      "type": "bool",
+      "default": true,
+      "title": "Разрешить слушать микрофон",
+      "about": "Модуль «уши» может по её вызову послушать микрофон (до минуты) и распознать речь. Выключи — останется только звук компьютера."
+    }
+  ],
+  "operations": {
+    "listen_system": {
+      "action": "listen_system",
+      "effect": "local",
+      "confirm": "result",
+      "retry": "never"
+    },
+    "listen_mic": {
+      "action": "listen_mic",
+      "effect": "local",
+      "confirm": "result",
+      "retry": "never"
+    },
+    "now_playing": {
+      "action": "now_playing",
+      "effect": "read",
+      "confirm": "result",
+      "retry": "read"
+    },
+    "ears_status": {
+      "action": "ears_status",
+      "effect": "read",
+      "confirm": "result",
+      "retry": "read"
+    }
+  }
+}

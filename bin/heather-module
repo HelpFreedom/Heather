@@ -1,0 +1,25 @@
+#!/usr/bin/python3 -I
+"""Подключить готовый модуль из доверенного локального каталога."""
+import argparse
+import asyncio
+from pathlib import Path
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "app"))
+from heather import module_install
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("action", choices=["install"], help="проверить и установить или обновить модуль")
+    parser.add_argument("directory", type=Path, help="папка с manifest.json и тестами")
+    args = parser.parse_args()
+    try:
+        path = asyncio.run(module_install.connect(args.directory))
+    except (OSError, ValueError) as exc:
+        parser.exit(1, f"Модуль не подключён. {exc}\n")
+    print(f"Модуль установлен в {path}. Для загрузки новой версии перезапусти Heather.")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,111 @@
+{
+  "name": "deep-research",
+  "title": "Глубокий поиск в сети",
+  "version": "1.2.4",
+  "description": "Поиск и сопоставление источников по теме, заданной пользователем.",
+  "permissions": [
+    "exec",
+    "network",
+    "write_files"
+  ],
+  "sensor": [
+    "python3",
+    "sensor.py"
+  ],
+  "tools": [
+    "python3",
+    "tools.py"
+  ],
+  "test": [
+    "python3",
+    "-B",
+    "-m",
+    "unittest",
+    "-q"
+  ],
+  "settings": [
+    {
+      "key": "daily_max",
+      "file": "config.json",
+      "type": "int",
+      "min": -1,
+      "max": 50,
+      "step": 1,
+      "unit": "в сутки",
+      "default": 3,
+      "title": "Обычных поисков в сети в сутки",
+      "about": "−1 снимает суточную квоту, 0 выключает обычный поиск. Каждый запуск расходует токены используемой модели."
+    },
+    {
+      "key": "keep_days",
+      "file": "config.json",
+      "type": "int",
+      "min": 7,
+      "max": 365,
+      "step": 1,
+      "unit": "дней",
+      "default": 30,
+      "title": "Сколько дней хранить результаты поисков",
+      "about": "Старые сводки поисков удаляются из журнала модуля."
+    },
+    {
+      "key": "timeout_quick_sec",
+      "file": "config.json",
+      "type": "int",
+      "min": 120,
+      "max": 1200,
+      "step": 30,
+      "unit": "с",
+      "default": 600,
+      "title": "Общий срок быстрого поиска",
+      "about": "Сколько секунд даётся на весь быстрый поиск: план, поиск, чтение страниц, сводку и проверку. Обычно хватает 1–3 минут; если срок выйдет, она всё равно получит собранное."
+    },
+    {
+      "key": "timeout_deep_sec",
+      "file": "config.json",
+      "type": "int",
+      "min": 180,
+      "max": 1800,
+      "step": 30,
+      "unit": "с",
+      "default": 900,
+      "title": "Общий срок глубокого поиска",
+      "about": "То же для глубокого поиска: он читает больше страниц и может дважды попросить добавку."
+    }
+  ],
+  "operations": {
+    "research_start": {
+      "action": "research",
+      "effect": "external",
+      "confirm": "accepted",
+      "retry": "status",
+      "status": "research_status",
+      "reversible": true,
+      "cancel": "research_cancel"
+    },
+    "research_status": {
+      "action": "research_status",
+      "effect": "read",
+      "confirm": "result",
+      "retry": "read"
+    },
+    "research_result": {
+      "action": "research_result",
+      "effect": "read",
+      "confirm": "result",
+      "retry": "read"
+    },
+    "research_list": {
+      "action": "research_list",
+      "effect": "read",
+      "confirm": "result",
+      "retry": "read"
+    },
+    "research_cancel": {
+      "action": "research_cancel",
+      "effect": "local",
+      "confirm": "result",
+      "retry": "never"
+    }
+  }
+}

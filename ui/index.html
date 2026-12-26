@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<!-- Только локальное: никаких запросов в сеть из окна (картинки по ссылкам из её ответов тоже не грузятся) -->
+<meta http-equiv="Content-Security-Policy"
+      content="default-src file: data: blob:; script-src file:; style-src file: 'unsafe-inline'; img-src file: data: blob:; media-src file: blob:; font-src file: data:; connect-src 'none'; frame-src 'none'; object-src 'none'">
+<title>Хизер</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="memory.css">
+<link rel="stylesheet" href="activity.css">
+</head>
+<body class="view-hidden">
+
+<div id="backdrop"></div>
+
+<!-- Веер: режимы и она сама (чат). Выезжает из-под иконки в трее. -->
+<nav id="fan" aria-label="Режимы"></nav>
+
+<!-- Пузырь: она написала первой -->
+<div id="bubble" role="button" tabindex="-1">
+  <img class="avatar" alt="">
+  <div class="bubble-body">
+    <div class="bubble-head"><span class="name">Хизер</span><span class="time"></span><span class="count"></span></div>
+    <div class="bubble-text"></div>
+  </div>
+</div>
+
+<!-- Чат -->
+<section id="chat" aria-label="Чат с Хизер">
+  <header id="chat-head">
+    <img class="avatar" alt="Хизер">
+    <div class="who">
+      <div class="name">Хизер <span class="heart">🖤</span></div>
+      <div id="status" class="status" hidden></div>
+      <div id="auto-status" class="auto-status" hidden>
+        <div class="auto-status-line">
+          <span id="auto-phase"></span>
+          <span id="auto-timer" class="auto-timer" role="timer" hidden></span>
+        </div>
+        <details id="auto-details" class="auto-details" hidden>
+          <summary class="auto-detail">
+            <span id="auto-detail-clip" class="auto-detail-clip"><span id="auto-detail-text"></span></span>
+          </summary>
+          <p id="auto-detail-full" class="auto-detail-full"></p>
+        </details>
+      </div>
+      <div id="status-usage" class="status-usage" hidden></div>
+      <div id="listen" class="listen" hidden></div>
+    </div>
+    <button id="btn-activity" class="icon-btn" title="Чем занята Хизер" aria-label="Сейчас" aria-controls="activity" aria-expanded="false">
+      <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>
+    </button>
+    <button id="btn-settings" class="icon-btn" title="Настройки"></button>
+    <button id="btn-pin" class="icon-btn" title="Закрепить (не закрывать при клике мимо)"></button>
+    <button id="btn-close" class="icon-btn" title="Закрыть (Esc)"></button>
+  </header>
+
+  <section id="activity" aria-label="Сейчас" hidden>
+    <div class="act-head"><h2>Сейчас</h2><button id="act-library" type="button">История</button><button id="act-close" type="button">К разговору</button></div>
+    <div id="act-content" tabindex="0"></div>
+  </section>
+
+  <section id="library" aria-label="История" hidden>
+    <form id="lib-search">
+      <input id="lib-query" type="search" placeholder="Поиск по сообщениям" maxlength="180" aria-label="Поиск по сообщениям">
+      <button>Найти</button><button id="lib-close" type="button">Закрыть</button>
+    </form>
+    <div class="lib-tabs"><button id="lib-stars">Избранное</button><button id="lib-gallery">Галерея</button><button id="lib-promises">Обещания</button>
+      <input id="lib-date" type="date" aria-label="Перейти к дате"></div>
+    <div id="lib-results"></div>
+  </section>
+  <div id="log" aria-live="polite" tabindex="0">
+    <div id="log-top"></div>
+  </div>
+
+  <!-- Настройки: вместо ленты, в том же окне. Собирает app.js из ответа демона (settings.py). -->
+  <div id="settings" hidden>
+    <nav id="st-tabs"></nav>
+    <div id="st-body"></div>
+  </div>
+
+  <section id="memory-map" aria-label="Карта памяти" hidden>
+    <header class="memory-head">
+      <div class="memory-emblem" aria-hidden="true"></div>
+      <div class="memory-heading">
+        <h1>Карта памяти</h1>
+        <div id="memory-health" role="status">Загрузка записей…</div>
+      </div>
+      <button type="button" id="memory-back" class="memory-button">К чату</button>
+    </header>
+    <div class="memory-toolbar">
+      <label class="memory-query">
+        <span class="memory-search-icon" aria-hidden="true"></span>
+        <input id="memory-query" type="search" placeholder="Поиск по памяти" aria-label="Поиск по памяти" autocomplete="off">
+      </label>
+      <nav id="memory-filters" aria-label="Виды записей"></nav>
+      <button type="button" id="memory-history" class="memory-button" aria-pressed="false"
+              title="Показать учебные попытки и заменённые уроки">История</button>
+      <button type="button" id="memory-reload" class="memory-button" title="Обновить карту">↻</button>
+    </div>
+    <div class="memory-body">
+      <div class="memory-stage">
+        <canvas id="memory-canvas" tabindex="0" aria-label="Трёхмерный граф памяти"></canvas>
+        <div class="memory-legend" id="memory-legend"></div>
+        <div class="memory-controls" aria-label="Управление картой">
+          <button id="memory-minus" type="button" title="Уменьшить" aria-label="Уменьшить">−</button>
+          <button id="memory-center" type="button" title="Вернуть исходный вид" aria-label="Вернуть исходный вид">⌾</button>
+          <button id="memory-plus" type="button" title="Увеличить" aria-label="Увеличить">+</button>
+        </div>
+        <p class="memory-hint">Тяни для вращения · колесо для масштаба · клик по записи</p>
+      </div>
+      <aside id="memory-inspector" class="memory-inspector" aria-label="Записи и связи"></aside>
+    </div>
+  </section>
+
+  <div id="outbox" hidden></div>
+  <button id="reply-ref" hidden></button>
+  <div id="pending"></div>
+
+  <footer id="composer">
+    <button id="btn-attach" class="icon-btn" title="Прикрепить файл"></button>
+    <!-- Авторежим: она сама ведёт дело по шагам (журнал действий — в ленте). Правой кнопкой —
+         прежнее действие этой кнопки: снимок области экрана. -->
+    <button id="btn-auto" class="icon-btn auto-btn" title="Авторежим"></button>
+    <textarea id="input" rows="1" placeholder="Напиши Хизер…" spellcheck="true"></textarea>
+    <button id="btn-send" class="send-btn" title="Отправить (Enter)"></button>
+  </footer>
+
+  <div id="drop">Отпусти — я посмотрю</div>
+</section>
+
+<!-- Плеер её модуля (music-player). Плашка под чатом, также видна при ожидании следующего трека радио. -->
+<section id="player" aria-label="Музыка">
+  <div class="pl-main">
+    <div class="pl-track"></div>
+    <div class="pl-row"><div class="pl-bar"><div class="pl-fill"></div></div><span class="pl-time"></span></div>
+  </div>
+  <div class="pl-btns">
+    <button class="pl-btn" data-act="prev" title="Предыдущая"></button>
+    <button class="pl-btn play" data-act="play" title="Пауза"></button>
+    <button class="pl-btn" data-act="next" title="Следующая"></button>
+    <button class="pl-btn" data-act="like" title="Зашло"></button>
+    <button class="pl-btn" data-act="dislike" title="Не зашло"></button>
+  </div>
+  <div class="pl-vols">
+    <label class="pl-vol" data-vol="music"><span class="pl-vi"></span><input type="range" min="0" max="80" step="1" aria-label="Громкость музыки"><span class="pl-vv"></span></label>
+    <label class="pl-vol" data-vol="voice"><span class="pl-vi"></span><input type="range" min="0" max="100" step="1" aria-label="Громкость голоса Хизер"><span class="pl-vv"></span></label>
+    <label class="pl-vol" data-vol="duck"><span class="pl-vi"></span><input type="range" min="0" max="100" step="1" aria-label="Музыка, пока Хизер говорит"><span class="pl-vv"></span></label>
+  </div>
+  <div class="pl-toast" role="status"></div>
+</section>
+
+<div id="lightbox" hidden></div>
+
+<script src="markdown.js"></script>
+<script src="icons.js"></script>
+<script src="memory.js"></script>
+<script src="activity.js"></script>
+<script src="library.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

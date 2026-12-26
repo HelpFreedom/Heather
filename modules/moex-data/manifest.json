@@ -1,0 +1,59 @@
+{
+  "name": "moex-data",
+  "title": "Данные Мосбиржи",
+  "version": "1.0.0",
+  "description": "Открытые данные Московской биржи и настраиваемый список наблюдения.",
+  "permissions": [
+    "network",
+    "write_files"
+  ],
+  "tools": [
+    "python3",
+    "tools.py"
+  ],
+  "test": [
+    "python3",
+    "-B",
+    "-m",
+    "unittest",
+    "-q"
+  ],
+  "operations": {
+    "moex_quote": {
+      "action": "moex_quote",
+      "effect": "read",
+      "confirm": "result",
+      "retry": "read"
+    },
+    "moex_candles": {
+      "action": "moex_candles",
+      "effect": "read",
+      "confirm": "result",
+      "retry": "read"
+    },
+    "moex_dividends": {
+      "action": "moex_dividends",
+      "effect": "read",
+      "confirm": "result",
+      "retry": "read"
+    },
+    "moex_index": {
+      "action": "moex_index",
+      "effect": "read",
+      "confirm": "result",
+      "retry": "read"
+    },
+    "moex_watchlist": {
+      "action": "moex_watchlist",
+      "effect": "read",
+      "confirm": "result",
+      "retry": "read"
+    },
+    "moex_status": {
+      "action": "moex_status",
+      "effect": "read",
+      "confirm": "result",
+      "retry": "read"
+    }
+  }
+}

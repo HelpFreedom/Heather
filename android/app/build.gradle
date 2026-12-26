@@ -1,0 +1,74 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'io.github.helpfreedom.heather'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "io.github.helpfreedom.heather"
+        minSdk 29
+        targetSdk 34
+        versionCode 6
+        versionName "0.5.1"
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    // heather-tunnel (iroh p2p) лежит в jniLibs как libheathertunnel.so и запускается как
+    // процесс: для exec библиотека должна быть распакована
+    packaging {
+        jniLibs {
+            useLegacyPackaging = true
+        }
+    }
+}
+
+dependencies {
+    implementation 'com.google.android.gms:play-services-code-scanner:16.1.0'
+    implementation 'androidx.core:core:1.13.1'
+    implementation platform('org.jetbrains.kotlin:kotlin-bom:1.8.22')
+}
+
+// Интерфейс Хизер — тот же, что на компьютере (../ui), копируется в сборку; в git андроида
+// его нет. Туннель — из ../tunnel (cargo build --target aarch64-linux-android), иконки — из
+// её портрета (make_icons.py).
+tasks.register('syncHeatherUi', Copy) {
+    from '../../ui'
+    into 'src/main/assets/web'
+}
+tasks.register('syncTunnel', Copy) {
+    from '../../tunnel/target/aarch64-linux-android/release/heather-tunnel'
+    into 'src/main/jniLibs/arm64-v8a'
+    rename { 'libheathertunnel.so' }
+}
+tasks.register('makeIcons', Exec) {
+    commandLine 'python3', '-I', '../make_icons.py', '../../assets/avatar.jpg', 'src/main/res'
+}
+preBuild.dependsOn 'syncHeatherUi', 'syncTunnel', 'makeIcons'
+
+// Keep the familiar download name in sync with the APK produced by Android Studio.
+def heatherDebugApk = tasks.register('heatherDebugApk') {
+    dependsOn 'packageDebug'
+    def apk = layout.buildDirectory.file('outputs/apk/debug/app-debug.apk')
+    def named = layout.buildDirectory.file('outputs/apk/debug/Heather-debug.apk')
+    inputs.file(apk)
+    outputs.file(named)
+    doLast {
+        java.nio.file.Files.copy(apk.get().asFile.toPath(), named.get().asFile.toPath(),
+                java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+    }
+}
+tasks.matching { it.name == 'assembleDebug' }.configureEach {
+    dependsOn heatherDebugApk
+}

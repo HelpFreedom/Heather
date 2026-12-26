@@ -1,0 +1,80 @@
+{
+  "name": "presence-snapshot",
+  "title": "Камера: проверка присутствия и просмотр по просьбе",
+  "version": "1.1.0",
+  "description": "Получение снимка с камеры по запросу. Используй только с согласия пользователя.",
+  "permissions": [
+    "camera",
+    "read_system",
+    "write_files"
+  ],
+  "tools": [
+    "python3",
+    "tools.py"
+  ],
+  "test": [
+    "python3",
+    "-B",
+    "-m",
+    "unittest",
+    "-q"
+  ],
+  "settings": [
+    {
+      "key": "auto_per_day",
+      "file": "config.json",
+      "type": "int",
+      "min": 5,
+      "max": 200,
+      "step": 1,
+      "unit": "в сутки",
+      "default": 30,
+      "title": "Проверок камерой в сутки",
+      "about": "Сколько раз в день программа может сама сделать снимок, чтобы понять, на месте ли ты. Если лимит кончится, при неясности куб и музыка будут останавливаться без снимка."
+    },
+    {
+      "key": "auto_min_interval_sec",
+      "file": "config.json",
+      "type": "int",
+      "min": 60,
+      "max": 1800,
+      "step": 30,
+      "unit": "с",
+      "default": 300,
+      "title": "Пауза между проверками камерой",
+      "about": "Не чаще одного снимка за это время."
+    },
+    {
+      "key": "owner_per_hour",
+      "file": "config.json",
+      "type": "int",
+      "min": 1,
+      "max": 120,
+      "step": 1,
+      "unit": "в час",
+      "default": 30,
+      "title": "Снимков по твоей просьбе в час",
+      "about": "Когда ты сам просишь её посмотреть в камеру."
+    }
+  ],
+  "operations": {
+    "presence_snapshot": {
+      "action": "presence_snapshot",
+      "effect": "local",
+      "confirm": "result",
+      "retry": "never"
+    },
+    "presence_clear": {
+      "action": "presence_clear",
+      "effect": "local",
+      "confirm": "result",
+      "retry": "never"
+    },
+    "presence_status": {
+      "action": "presence_status",
+      "effect": "read",
+      "confirm": "result",
+      "retry": "read"
+    }
+  }
+}

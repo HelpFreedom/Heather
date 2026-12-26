@@ -1,0 +1,76 @@
+{
+  "name": "heather-timers",
+  "title": "Таймеры и напоминания для Хизер",
+  "version": "1.2.0",
+  "description": "Таймеры и напоминания по расписанию пользователя.",
+  "permissions": [
+    "autostart",
+    "notify",
+    "read_system",
+    "write_files"
+  ],
+  "sensor": [
+    "python3",
+    "sensor.py"
+  ],
+  "tools": [
+    "python3",
+    "tools.py"
+  ],
+  "test": [
+    "python3",
+    "-B",
+    "-m",
+    "unittest",
+    "-q"
+  ],
+  "settings": [
+    {
+      "key": "wake_enabled",
+      "file": "config.json",
+      "type": "bool",
+      "default": true,
+      "title": "Может будить компьютер",
+      "about": "Разрешить ей ставить таймеры, которые сами будят компьютер ото сна. После пробуждения компьютер остаётся включённым."
+    },
+    {
+      "key": "wake_quiet_from",
+      "file": "config.json",
+      "type": "time",
+      "default": "00:30",
+      "title": "Не будить компьютер: с",
+      "about": "Начало тихих часов будильника. На время внутри тихих часов она поставить пробуждение компьютера не сможет."
+    },
+    {
+      "key": "wake_quiet_to",
+      "file": "config.json",
+      "type": "time",
+      "default": "08:00",
+      "title": "Не будить компьютер: до",
+      "about": "Конец тихих часов будильника. Одинаковые «с» и «до» — тихих часов нет."
+    }
+  ],
+  "operations": {
+    "set_timer": {
+      "action": "timer",
+      "effect": "local",
+      "confirm": "result",
+      "retry": "status",
+      "status": "list_timers",
+      "reversible": true,
+      "cancel": "cancel_timer"
+    },
+    "list_timers": {
+      "action": "list_timers",
+      "effect": "read",
+      "confirm": "result",
+      "retry": "read"
+    },
+    "cancel_timer": {
+      "action": "timer_cancel",
+      "effect": "local",
+      "confirm": "result",
+      "retry": "never"
+    }
+  }
+}

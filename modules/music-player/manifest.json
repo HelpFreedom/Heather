@@ -1,0 +1,212 @@
+{
+  "name": "music-player",
+  "title": "Музыкальный плеер Хизер",
+  "version": "1.11.0",
+  "description": "Музыкальный проигрыватель. Очередь, локальные предпочтения, радио и управление громкостью.",
+  "permissions": [
+    "exec",
+    "network",
+    "read_system",
+    "write_files"
+  ],
+  "tools": [
+    "python3",
+    "tools.py"
+  ],
+  "test": [
+    "python3",
+    "-B",
+    "-m",
+    "unittest",
+    "-q"
+  ],
+  "settings": [
+    {
+      "key": "library_max_gb",
+      "file": "state/config.json",
+      "type": "float",
+      "min": 1,
+      "max": 100,
+      "step": 1,
+      "unit": "ГБ",
+      "default": 6.0,
+      "title": "Размер музыкальной библиотеки на диске",
+      "about": "Скачанная музыка остаётся на диске, чтобы играть без YouTube. Когда места не хватает, уходят дорожки, которые дольше всех не звучали."
+    },
+    {
+      "key": "radio_explore_max_minutes",
+      "file": "state/config.json",
+      "type": "int",
+      "min": 10,
+      "max": 240,
+      "step": 5,
+      "unit": "мин",
+      "default": 100,
+      "title": "Предел длины дорожки незнакомого исполнителя",
+      "about": "Радио не берёт у незнакомых исполнителей записи длиннее этого (обычно это безликие подборки)."
+    }
+  ],
+  "operations": {
+    "music_play": {
+      "action": "music",
+      "effect": "local",
+      "confirm": "result",
+      "retry": "status",
+      "status": "music_status",
+      "reversible": true,
+      "cancel": "music_stop"
+    },
+    "music_resume": {
+      "action": "music",
+      "effect": "local",
+      "confirm": "result",
+      "retry": "status",
+      "status": "music_status",
+      "reversible": true,
+      "cancel": "music_stop"
+    },
+    "playlist_play": {
+      "action": "music",
+      "effect": "local",
+      "confirm": "result",
+      "retry": "status",
+      "status": "music_status",
+      "reversible": true,
+      "cancel": "music_stop"
+    },
+    "music_pause": {
+      "action": "music_pause",
+      "effect": "local",
+      "confirm": "result",
+      "retry": "status",
+      "status": "music_status"
+    },
+    "music_stop": {
+      "action": "music_stop",
+      "effect": "local",
+      "confirm": "result",
+      "retry": "status",
+      "status": "music_status"
+    },
+    "music_volume": {
+      "action": "music_volume",
+      "effect": "local",
+      "confirm": "result",
+      "retry": "status",
+      "status": "music_status"
+    },
+    "music_next": {
+      "action": "music_next",
+      "effect": "local",
+      "confirm": "result",
+      "retry": "status",
+      "status": "music_status"
+    },
+    "music_prev": {
+      "action": "music_prev",
+      "effect": "local",
+      "confirm": "result",
+      "retry": "status",
+      "status": "music_status"
+    },
+    "music_status": {
+      "action": "music_status",
+      "effect": "read",
+      "confirm": "result",
+      "retry": "read"
+    },
+    "music_queue": {
+      "action": "music_queue",
+      "effect": "local",
+      "confirm": "result",
+      "retry": "status",
+      "status": "music_status"
+    },
+    "playlist_save": {
+      "action": "playlist_save",
+      "effect": "local",
+      "confirm": "result",
+      "retry": "never"
+    },
+    "playlist_list": {
+      "action": "playlist_list",
+      "effect": "read",
+      "confirm": "result",
+      "retry": "read"
+    },
+    "playlist_delete": {
+      "action": "playlist_delete",
+      "effect": "local",
+      "confirm": "result",
+      "retry": "never"
+    },
+    "music_like": {
+      "action": "music_like",
+      "effect": "local",
+      "confirm": "result",
+      "retry": "status",
+      "status": "music_status"
+    },
+    "music_dislike": {
+      "action": "music_dislike",
+      "effect": "local",
+      "confirm": "result",
+      "retry": "status",
+      "status": "music_status"
+    },
+    "music_taste": {
+      "action": "music_taste",
+      "effect": "read",
+      "confirm": "result",
+      "retry": "read"
+    },
+    "music_context": {
+      "action": "music_context",
+      "effect": "read",
+      "confirm": "result",
+      "retry": "read"
+    },
+    "music_build_playlist": {
+      "action": "music_build_playlist",
+      "effect": "local",
+      "confirm": "result",
+      "retry": "status",
+      "status": "music_status"
+    },
+    "music_autoplay": {
+      "action": "music_autoplay",
+      "effect": "local",
+      "confirm": "result",
+      "retry": "status",
+      "status": "music_status"
+    },
+    "music_duck": {
+      "action": "music_duck",
+      "effect": "local",
+      "confirm": "result",
+      "retry": "status",
+      "status": "music_status"
+    },
+    "music_duck_voice": {
+      "action": "music_duck_voice",
+      "effect": "local",
+      "confirm": "result",
+      "retry": "status",
+      "status": "music_status"
+    },
+    "music_voice_mode": {
+      "action": "music_voice_mode",
+      "effect": "local",
+      "confirm": "result",
+      "retry": "status",
+      "status": "music_status"
+    },
+    "music_sleep": {
+      "action": "music_sleep",
+      "effect": "local",
+      "confirm": "result",
+      "retry": "status",
+      "status": "music_status"
+    }
+  }
+}

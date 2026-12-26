@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Тестовый запуск в терминале: отдельное состояние (heather/state-dev), память и дневник
+# только для чтения, дня рождения нет. Ctrl+C — выход.
+cd "$(dirname "$0")/../app" && exec /usr/bin/python3 -m heather --dev "$@"

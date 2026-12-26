@@ -1,0 +1,106 @@
+{
+  "name": "wallpaper-keeper",
+  "title": "Смена обоев Хизер по контексту",
+  "version": "1.0.2",
+  "description": "Управление обоями рабочего стола.",
+  "permissions": [
+    "exec",
+    "read_system",
+    "write_files"
+  ],
+  "sensor": [
+    "python3",
+    "sensor.py"
+  ],
+  "tools": [
+    "python3",
+    "tools.py"
+  ],
+  "test": [
+    "python3",
+    "-B",
+    "-m",
+    "unittest",
+    "-q"
+  ],
+  "settings": [
+    {
+      "key": "max_per_day",
+      "also": [
+        "max_per_24h"
+      ],
+      "file": "state/config.json",
+      "type": "int",
+      "min": 0,
+      "max": 12,
+      "step": 1,
+      "unit": "в сутки",
+      "default": 3,
+      "title": "Смен обоев в сутки",
+      "about": "Сколько раз в день она может поставить свои обои. 0 — она обои не меняет."
+    },
+    {
+      "key": "min_interval_hours",
+      "file": "state/config.json",
+      "type": "float",
+      "min": 0.5,
+      "max": 12,
+      "step": 0.5,
+      "unit": "ч",
+      "default": 2.0,
+      "title": "Пауза между сменами обоев",
+      "about": "Не чаще одной смены за это время."
+    },
+    {
+      "key": "quiet_start",
+      "file": "state/config.json",
+      "type": "time",
+      "default": "00:00",
+      "title": "Тихие часы: начало",
+      "about": "С этого времени обои не меняются."
+    },
+    {
+      "key": "quiet_end",
+      "file": "state/config.json",
+      "type": "time",
+      "default": "07:00",
+      "title": "Тихие часы: конец",
+      "about": "До этого времени обои не меняются."
+    }
+  ],
+  "operations": {
+    "wallpaper_set": {
+      "action": "wallpaper",
+      "effect": "local",
+      "confirm": "result",
+      "retry": "status",
+      "status": "wallpaper_status",
+      "cancel": "wallpaper_revert",
+      "reversible": true
+    },
+    "wallpaper_status": {
+      "action": "wallpaper_status",
+      "effect": "read",
+      "confirm": "result",
+      "retry": "read"
+    },
+    "wallpaper_revert": {
+      "action": "wallpaper_undo",
+      "effect": "local",
+      "confirm": "result",
+      "retry": "never"
+    },
+    "wallpaper_list": {
+      "action": "wallpaper_list",
+      "effect": "read",
+      "confirm": "result",
+      "retry": "read"
+    },
+    "wallpaper_rate": {
+      "action": "wallpaper_rate",
+      "effect": "local",
+      "confirm": "result",
+      "retry": "never"
+    }
+  }
+}

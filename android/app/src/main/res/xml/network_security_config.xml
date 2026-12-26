@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Открытого (cleartext) трафика нет вовсе: интерфейс отдаётся из APK самим приложением,
+     связь с компьютером — только TLS с пиннингом отпечатка. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false" />
+</network-security-config>

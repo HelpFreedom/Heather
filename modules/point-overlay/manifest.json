@@ -1,0 +1,44 @@
+{
+  "name": "point-overlay",
+  "title": "Показывать стрелками поверх экрана",
+  "version": "1.0.0",
+  "description": "Выделение выбранной области экрана поверх окон Wayland.",
+  "permissions": [
+    "read_system",
+    "screen",
+    "ui"
+  ],
+  "tools": [
+    "python3",
+    "tools.py"
+  ],
+  "test": [
+    "python3",
+    "-B",
+    "-m",
+    "unittest",
+    "-q"
+  ],
+  "operations": {
+    "snapshot": {
+      "action": "snapshot",
+      "effect": "local",
+      "confirm": "result",
+      "retry": "never"
+    },
+    "point": {
+      "action": "point",
+      "effect": "local",
+      "confirm": "result",
+      "retry": "never",
+      "cancel": "clear",
+      "reversible": true
+    },
+    "clear": {
+      "action": "clear",
+      "effect": "local",
+      "confirm": "result",
+      "retry": "never"
+    }
+  }
+}

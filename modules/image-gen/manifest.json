@@ -1,0 +1,89 @@
+{
+  "name": "image-gen",
+  "title": "Генерация картинок",
+  "version": "1.5.0",
+  "description": "Генерация одного изображения или серии с помощью generate_image. Учитывай количество, заданное в запросе.",
+  "permissions": [
+    "network",
+    "write_files"
+  ],
+  "tools": [
+    "python3",
+    "tools.py"
+  ],
+  "test": [
+    "python3",
+    "-B",
+    "-m",
+    "unittest",
+    "-q"
+  ],
+  "settings": [
+    {
+      "key": "per_hour",
+      "file": "config.json",
+      "type": "int",
+      "min": -1,
+      "max": 1000,
+      "step": 1,
+      "unit": "в час",
+      "default": 500,
+      "title": "Картинок в час",
+      "about": "Сколько картинок она может нарисовать за час. −1 снимает этот лимит, 0 выключает генерацию. Картинки оплачиваются на polza.ai."
+    },
+    {
+      "key": "per_day",
+      "file": "config.json",
+      "type": "int",
+      "min": -1,
+      "max": 5000,
+      "step": 1,
+      "unit": "в сутки",
+      "default": 2000,
+      "title": "Картинок в сутки",
+      "about": "Сколько картинок она может нарисовать за сутки. −1 снимает этот лимит, 0 выключает генерацию."
+    },
+    {
+      "key": "keep_days",
+      "file": "config.json",
+      "type": "int",
+      "min": 1,
+      "max": 90,
+      "step": 1,
+      "unit": "дней",
+      "default": 14,
+      "title": "Сколько дней хранить нарисованное",
+      "about": "Картинки в её временной папке старше этого срока удаляются. То, что она прислала тебе в чат, хранится отдельно."
+    }
+  ],
+  "operations": {
+    "generate_image": {
+      "action": "image",
+      "effect": "paid",
+      "confirm": "image",
+      "retry": "status",
+      "status": "image_gen_status",
+      "reversible": false
+    },
+    "generate_images": {
+      "action": "image",
+      "effect": "paid",
+      "confirm": "image",
+      "retry": "status",
+      "status": "image_gen_status",
+      "reversible": false
+    },
+    "image_gen_models": {
+      "action": "image_gen_models",
+      "effect": "read",
+      "confirm": "result",
+      "retry": "read"
+    },
+    "image_gen_status": {
+      "action": "image_status",
+      "effect": "local",
+      "confirm": "result",
+      "retry": "never"
+    }
+  }
+}

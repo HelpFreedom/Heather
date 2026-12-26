@@ -1,0 +1,91 @@
+{
+  "name": "ad-calendar",
+  "title": "Календарь рекламы и учёт",
+  "version": "1.1.0",
+  "description": "Календарь размещений по настраиваемым каналам, напоминания и отметки о выполнении.",
+  "permissions": [
+    "exec",
+    "read_files",
+    "write_files"
+  ],
+  "sensor": [
+    "python3",
+    "sensor.py"
+  ],
+  "tools": [
+    "python3",
+    "tools.py"
+  ],
+  "test": [
+    "python3",
+    "-B",
+    "-m",
+    "unittest",
+    "-q"
+  ],
+  "operations": {
+    "ad_add": {
+      "action": "calendar",
+      "effect": "local",
+      "confirm": "result",
+      "retry": "status",
+      "status": "ad_agenda",
+      "reversible": true,
+      "cancel": "ad_cancel"
+    },
+    "calendar_list": {
+      "action": "calendar_list",
+      "effect": "read",
+      "confirm": "result",
+      "retry": "read"
+    },
+    "calendar_free": {
+      "action": "calendar_free",
+      "effect": "read",
+      "confirm": "result",
+      "retry": "read"
+    },
+    "ad_note": {
+      "action": "ad_note",
+      "effect": "local",
+      "confirm": "result",
+      "retry": "never"
+    },
+    "ad_update": {
+      "action": "ad_update",
+      "effect": "local",
+      "confirm": "result",
+      "retry": "never"
+    },
+    "ad_cancel": {
+      "action": "ad_cancel",
+      "effect": "local",
+      "confirm": "result",
+      "retry": "never"
+    },
+    "ad_paid": {
+      "action": "ad_paid",
+      "effect": "local",
+      "confirm": "result",
+      "retry": "never"
+    },
+    "calendar_check": {
+      "action": "calendar_check",
+      "effect": "read",
+      "confirm": "result",
+      "retry": "read"
+    },
+    "ledger_summary": {
+      "action": "ledger_summary",
+      "effect": "read",
+      "confirm": "result",
+      "retry": "read"
+    },
+    "ad_agenda": {
+      "action": "ad_agenda",
+      "effect": "read",
+      "confirm": "result",
+      "retry": "read"
+    }
+  }
+}

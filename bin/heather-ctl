@@ -1,0 +1,224 @@
+#!/usr/bin/python3 -I
+"""Управление Хизер из шелла и из dwl.
+
+  heather-ctl toggle      открыть/закрыть чат (Super+A)
+  heather-ctl fan         веер режимов
+  heather-ctl open|close  открыть / закрыть чат
+  heather-ctl status      сводка момента
+  heather-ctl activity    раздел «Сейчас» в JSON, включая формулировки поручений и напоминаний
+  heather-ctl health      локальная проверка модулей, очередей и подтверждений действий
+  heather-ctl usage       расход токенов: сегодня и за неделю, размер текущей сессии
+  heather-ctl rules       действующие проверки, число подсказок и история изменений
+  heather-ctl followups   дописки: итог за неделю и последние решения (отправлено, нет и почему)
+  heather-ctl auto        авторежим: состояние, дело и последние решения (шаги, паузы, остановки)
+  heather-ctl auto on|off включить / выключить авторежим (то же, что кнопка в строке сообщения)
+  heather-ctl auto on --study начать авторежим с сохранённой ветки Study
+  heather-ctl study       самообучение: состояние, текущий вопрос и последние уроки
+  heather-ctl study on [направление]  начать или продолжить фоновое самообучение
+  heather-ctl study off   поставить самообучение на паузу с сохранением прогресса
+  heather-ctl study find ТЕМА  найти прошлые выводы и открытые вопросы
+  heather-ctl study stats  выдачи, применения и подтверждённые исходы по урокам
+  heather-ctl study result ID   полный результат практической проверки в JSON
+  heather-ctl study recover REQUEST MSG...  вернуть реплики чата в остановленную ветку
+  heather-ctl browser [status|connect|share|windows|list|search ЗАПРОС|read URL [WINDOW]|open URL [WINDOW]|navigate TAB URL|inspect TAB|scroll TAB|follow TAB REF|requests TAB|screenshot TAB|select TAB|close TAB]
+  heather-ctl accounts mailbox АДРЕС   привязать отдельный рабочий ящик и подготовить Maildir для доставки
+  heather-ctl memory [status|stats|pause|resume|reindex]
+  heather-ctl memory diagnose [auto|fast|precise|deep] ЗАПРОС
+  heather-ctl memory compare ЗАПРОС
+  heather-ctl memory approve|reject|apply ID
+  heather-ctl memory rollback
+  heather-ctl settings    открыть окно настроек
+  heather-ctl new-session начать разговор с новой сессии (переписка и память на месте)
+  heather-ctl forget С [ДО] [--keep-logs] [--yes]
+                          стереть разговор за период: из окна, из её головы и (без --keep-logs)
+                          из дословных журналов Claude Code. Остальное не трогает.
+                          С и ДО: "19.11 00:14", "00:14" (сегодня) или "2ч" / "90м" (столько
+                          назад). Без ДО — до этой минуты. Сначала покажет, сколько сообщений.
+  heather-ctl poke [повод]  попросить её написать первой (проверка пузырей и голоса)
+  heather-ctl mode text|both|voice|silence   сменить режим (voice — голосовой разговор)
+  голосовой разговор (для хоткеев):
+  heather-ctl hush        замолчи: оборвать её голос, микрофон сразу слушает
+  heather-ctl send-now    отправить то, что я сейчас говорю, не дожидаясь паузы
+  heather-ctl hold        «подожди, я не договорил»: держать отправку (нажать ещё раз —
+                          отпустить; сама отпускает через 3 минуты)
+  телефон (приложение «Хизер»):
+  heather-ctl pair        показать QR и код сопряжения в окне чата (10 минут, одноразовый)
+  heather-ctl phones      сопряжённые телефоны и связь (только дома / везде)
+  heather-ctl revoke ID   отозвать телефон (ID — из phones)
+  heather-ctl --dev …     то же для тестового экземпляра
+"""
+import json
+import os
+import re
+import socket
+import sys
+import time
+
+args = sys.argv[1:]
+dev = "--dev" in args
+args = [a for a in args if a != "--dev"]
+if not args or args[0] in ("-h", "--help"):
+    print(__doc__.strip())
+    sys.exit(0)
+runtime = os.environ.get("XDG_RUNTIME_DIR") or f"/run/user/{os.getuid()}"
+sock = os.path.join(runtime, "heather-dev" if dev else "heather", "ctl.sock")
+op = args[0]
+if op == "accounts":
+    if len(args) != 3 or args[1] != "mailbox":
+        sys.exit("heather-ctl [--dev] accounts mailbox АДРЕС")
+    from pathlib import Path
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "app"))
+    if dev:
+        os.environ["HEATHER_DEV"] = "1"
+    from heather import browser_accounts
+    try:
+        target = browser_accounts.configure_mailbox(args[2])
+    except (OSError, ValueError) as err:
+        sys.exit(str(err) if isinstance(err, browser_accounts.AccountError) else "Рабочий Maildir недоступен.")
+    print("Maildir готов:", target)
+    print("Подключите доставку отдельного рабочего ящика в этот каталог. Получение проверяется при доставке письма.")
+    sys.exit(0)
+req = {"op": op}
+if op == "poke" and len(args) > 1:
+    req["reason"] = " ".join(args[1:])
+if op == "mode" and len(args) > 1:
+    req["mode"] = args[1]
+if op == "revoke" and len(args) > 1:
+    req["id"] = args[1]
+if op == "auto" and len(args) > 1:
+    if args[1:] not in (["on"], ["off"], ["on", "--study"]):
+        print("heather-ctl auto [on [--study]|off]", file=sys.stderr)
+        sys.exit(2)
+    req["op"] = "auto_" + args[1]
+    if args[2:] == ["--study"]:
+        req["study_only"] = True
+if op == "study" and len(args) > 1:
+    if (args[1] not in ("on", "off", "find", "stats", "result", "recover") or (args[1] in ("off", "stats") and len(args) > 2)
+            or (args[1] == "recover" and (not 4 <= len(args) <= 15
+                or any(not s.isascii() or not s.isdigit() or len(s) > 19 for s in args[3:])))
+            or (args[1] == "find" and len(args) < 3) or (args[1] == "result" and len(args) != 3)):
+        print("heather-ctl study [on [направление]|off|find ТЕМА|stats|result ID]", file=sys.stderr)
+        sys.exit(2)
+    req["op"] = "study_" + args[1]
+    if args[1] == "recover":
+        req.update(request=args[2], messages=[int(s) for s in args[3:]])
+    if args[1] == "on":
+        req["direction"] = " ".join(args[2:])
+    if args[1] == "result":
+        req["id"] = args[2]
+    if args[1] == "find":
+        req["query"] = " ".join(args[2:])
+if op == "browser":
+    action = args[1] if len(args) > 1 else "status"
+    parameters = args[2:]
+    params = {"read": "url", "open": "url", "inspect": "tab", "requests": "tab",
+              "screenshot": "tab", "select": "tab", "close": "tab", "scroll": "tab"}
+    if action == "search" and parameters:
+        req["args"] = {"action": "search", "query": " ".join(parameters)}
+    elif action in params and len(parameters) == 1:
+        req["args"] = {"action": action, params[action]: parameters[0]}
+    elif (action in ("open", "read") and len(parameters) == 2 and parameters[1].isascii()
+          and parameters[1].isdigit() and len(parameters[1]) <= 10):
+        req["args"] = {"action": action, "url": parameters[0], "window": int(parameters[1])}
+    elif action == "navigate" and len(parameters) == 2:
+        req["args"] = {"action": action, "tab": parameters[0], "url": parameters[1]}
+    elif action == "follow" and len(parameters) == 2:
+        req["args"] = {"action": action, "tab": parameters[0], "ref": parameters[1]}
+    elif action in ("status", "connect", "share", "windows", "list") and not parameters:
+        req["args"] = {"action": action}
+    else:
+        print("См. heather-ctl --help", file=sys.stderr)
+        sys.exit(2)
+if op == "memory":
+    action = args[1] if len(args) > 1 else "status"
+    req["action"] = action
+    parameters = args[2:]
+    if action == "diagnose" and parameters[:1] and parameters[0] in ("auto", "fast", "precise", "deep"):
+        req["depth"], parameters = parameters[0], parameters[1:]
+    if action in ("diagnose", "compare") and parameters:
+        req["query"] = " ".join(parameters)
+    elif action in ("approve", "reject", "apply") and len(parameters) == 1:
+        req["id"] = parameters[0]
+    elif action not in ("status", "stats", "pause", "resume", "reindex", "rollback") or parameters:
+        print("См. heather-ctl --help", file=sys.stderr)
+        sys.exit(2)
+if op == "say":                       # только для --dev: сообщение «от хозяина»
+    req["text"] = " ".join(args[1:])
+
+
+def when(text: str) -> float:
+    """«19.11 00:14», «00:14» (сегодня), «2ч», «90м» (столько назад) → время в секундах."""
+    text = text.strip().lower()
+    m = re.fullmatch(r"(\d+(?:[.,]\d+)?)\s*(ч|час\w*|h|м|мин\w*|m)", text)
+    if m:
+        n = float(m.group(1).replace(",", "."))
+        return time.time() - n * (3600 if m.group(2)[0] in "чh" else 60)
+    now = time.localtime()
+    m = re.fullmatch(r"(?:(\d{1,2})\.(\d{1,2})(?:\.(\d{4}))?\s+)?(\d{1,2}):(\d{2})", text)
+    if not m:
+        raise ValueError(text)
+    day = int(m.group(1) or now.tm_mday)
+    mon = int(m.group(2) or now.tm_mon)
+    year = int(m.group(3) or now.tm_year)
+    return time.mktime((year, mon, day, int(m.group(4)), int(m.group(5)), 0, 0, 0, -1))
+
+
+def ask(req: dict, timeout: float = 10) -> dict:
+    s = socket.socket(socket.AF_UNIX)
+    s.settimeout(timeout)
+    try:
+        s.connect(sock)
+        s.sendall((json.dumps(req, ensure_ascii=False) + "\n").encode())
+        buf = b""
+        while not buf.endswith(b"\n"):
+            chunk = s.recv(65536)
+            if not chunk:
+                break
+            buf += chunk
+    except OSError as e:
+        print(f"Хизер не отвечает ({sock}): {e}", file=sys.stderr)
+        sys.exit(1)
+    finally:
+        s.close()
+    return json.loads(buf or b"{}")
+
+
+if op == "forget":
+    flags = {a for a in args[1:] if a.startswith("--")}
+    span = [a for a in args[1:] if not a.startswith("--")]
+    try:
+        if not 1 <= len(span) <= 2:
+            raise ValueError("нужно начало периода")
+        since = when(span[0])
+        until = when(span[1]) if len(span) == 2 else time.time()
+    except ValueError as e:
+        print(f"Не поняла время: {e}. Примеры: heather-ctl forget \"19.11 00:14\" \"19.11 01:30\"; "
+              f"heather-ctl forget 2ч", file=sys.stderr)
+        sys.exit(2)
+    req = {"op": "forget", "since": since, "until": until, "logs": "--keep-logs" not in flags}
+    look = ask({**req, "dry": True})
+    print(look.get("result", ""))
+    if not look.get("ok"):
+        sys.exit(1)
+    if not look.get("count") and not req["logs"]:
+        print("Стирать нечего.")
+        sys.exit(0)
+    if not look.get("count"):
+        print("В базе за это время пусто; проверю дословные журналы сессий Claude Code.")
+    if "--yes" not in flags:
+        extra = "" if req["logs"] else " (журналы Claude Code останутся)"
+        if input(f"Стереть насовсем{extra}? Напиши «да»: ").strip().lower() not in ("да", "yes", "y", "д"):
+            print("Ничего не стёрто.")
+            sys.exit(0)
+    resp = ask(req, timeout=120)
+    print(resp.get("result", ""))
+    sys.exit(0 if resp.get("ok") else 1)
+
+resp = ask(req, timeout=100 if op == "memory" else 105 if op == "browser" else 10)
+if op in ("memory", "browser", "activity") or req["op"] == "study_result":
+    result = resp.get("result", "")
+    print(json.dumps(result, ensure_ascii=False, indent=2) if isinstance(result, dict) else result)
+elif op in ("status", "health", "usage", "rules", "followups", "auto", "study", "new-session", "phones", "pair", "revoke") \
+        or not resp.get("ok"):
+    print(resp.get("result", ""))
+sys.exit(0 if resp.get("ok") else 1)

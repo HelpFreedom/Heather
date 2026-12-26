@@ -1,0 +1,87 @@
+#!/bin/sh
+# heather-wake — будильник компьютера для Хизер. Работает от root; ставится install-wake.sh.
+#
+# Читает файл с временами пробуждения (его ведёт модуль heather-timers: unix-время, по одному
+# в строке) и взводит часы компьютера (RTC) на ближайшее будущее время. Запускается:
+#   * сразу, как файл изменился (heather-wake.path);
+#   * перед каждым сном компьютера и сразу после пробуждения (system-sleep);
+#   * при загрузке.
+# Из файла берутся только цифры: что бы в нём ни оказалось, выполнить это нельзя — можно
+# лишь поставить будильник, и не дальше чем на 62 дня вперёд.
+#
+# Чужой будильник не затирается: если на часах стоит не наше время и оно раньше нашего,
+# оно остаётся, а наш взводится после того пробуждения.
+
+FILE="@WAKE_FILE@"
+RTC=/sys/class/rtc/rtc0/wakealarm
+RUN=/run/heather-wake
+MAX_AHEAD=5356800          # 62 дня
+PATH=/usr/sbin:/usr/bin:/sbin:/bin
+export PATH
+umask 022
+
+mkdir -p "$RUN" || exit 0
+now=$(date +%s)
+
+say() {                    # состояние — для модуля (читает кто угодно) и в журнал
+    printf '%s\n' "$1" > "$RUN/status.tmp" && mv -f "$RUN/status.tmp" "$RUN/status"
+    logger -t heather-wake -- "$2" 2>/dev/null
+}
+
+# --- ближайшее будущее время из файла (только обычный файл, только цифры)
+want=0
+if [ -f "$FILE" ] && [ ! -L "$FILE" ]; then
+    for raw in $(head -c 400 "$FILE" 2>/dev/null | tr -c '0-9\n' ' '); do
+        case "$raw" in
+            ''|0*|*[!0-9]*) continue ;;
+        esac
+        [ "${#raw}" -le 11 ] || continue
+        [ "$raw" -gt $((now + 20)) ] || continue             # прошло или вот-вот — не взвести
+        [ "$raw" -le $((now + MAX_AHEAD)) ] || continue
+        if [ "$want" -eq 0 ] || [ "$raw" -lt "$want" ]; then want=$raw; fi
+    done
+fi
+
+cur=$(cat "$RTC" 2>/dev/null | tr -cd '0-9')                  # что сейчас на часах (пусто — ничего)
+last=$(cat "$RUN/armed" 2>/dev/null | tr -cd '0-9')           # что взводили мы
+[ -n "$last" ] || last=0
+
+if [ "$want" -eq 0 ]; then
+    if [ -n "$cur" ] && [ "$cur" = "$last" ]; then            # наш будильник больше не нужен
+        echo 0 > "$RTC" 2>/dev/null
+        say "idle 0 $now" "будильник снят"
+    else
+        say "idle 0 $now" "будить не надо"
+    fi
+    echo 0 > "$RUN/armed"
+    exit 0
+fi
+
+# чужой будильник раньше нашего — не трогаем; после того пробуждения скрипт запустится снова
+if [ -n "$cur" ] && [ "$cur" != "$last" ] && [ "$cur" -gt "$now" ] && [ "$cur" -le "$want" ]; then
+    say "deferred $cur $now" "раньше стоит другой будильник ($cur), наш $want взведётся после него"
+    exit 0
+fi
+
+if [ "$cur" = "$want" ] && [ "$last" = "$want" ]; then        # уже взведён
+    say "armed $want $now" "будильник на месте: $want"
+    exit 0
+fi
+
+# взвести: rtcwake знает, в каком времени идут часы (UTC или местное); не вышло — напрямую
+ok=0
+if rtcwake -m no -t "$want" >/dev/null 2>&1; then ok=1; fi
+got=$(cat "$RTC" 2>/dev/null | tr -cd '0-9')
+if [ -z "$got" ]; then
+    echo 0 > "$RTC" 2>/dev/null
+    echo "$want" > "$RTC" 2>/dev/null
+    got=$(cat "$RTC" 2>/dev/null | tr -cd '0-9')
+fi
+if [ -n "$got" ] && [ "$got" -gt "$now" ]; then
+    echo "$got" > "$RUN/armed"
+    say "armed $want $now" "будильник взведён: $want ($(date -d "@$want" '+%d.%m %H:%M:%S' 2>/dev/null))"
+else
+    echo 0 > "$RUN/armed"
+    say "error 0 $now" "часы не взвелись (хотели $want, rtcwake=$ok)"
+fi
+exit 0

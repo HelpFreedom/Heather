@@ -1,0 +1,64 @@
+/* Хизер на телефоне: тот же чат, на весь экран и под палец. */
+body.phone { background: var(--bg); font-size: 15px; }
+body.phone #chat {
+  top: 0; right: 0; left: 0; bottom: 0; width: auto; height: 100%;
+  border: none; border-radius: 0; box-shadow: none; background: var(--bg);
+  opacity: 1; transform: none; pointer-events: auto;
+}
+body.phone #fan, body.phone #bubble, body.phone #backdrop, body.phone #btn-pin, body.phone #btn-close { display: none !important; }
+body.phone #chat-head { gap: 6px; padding: 10px 8px 10px 12px; }
+body.phone .icon-btn { width: 42px; height: 42px; flex-shrink: 0; }
+body.phone .status-usage { font-size: 11px; font-variant-numeric: tabular-nums; }
+@media (max-width: 355px) {
+  body.phone #chat-head { gap: 4px; }
+  body.phone #chat-head .avatar { width: 34px; height: 34px; }
+  body.phone .status-usage { font-size: 10px; }
+}
+body.phone .send-btn { width: 44px; height: 44px; }
+body.phone #input { font-size: 16px; min-height: 44px; }
+body.phone #composer { padding-bottom: max(11px, env(safe-area-inset-bottom)); }
+body.phone .react button { padding: 6px 10px; }
+body.phone #lightbox.photo-zoom { overflow: hidden; touch-action: none; }
+body.phone #lightbox.photo-zoom img { user-select: none; -webkit-user-drag: none; }
+
+/* «Разрешить» — только за компьютером */
+body.phone .card .actions { display: none; }
+body.phone .card:not(.done)::after { content: "решается за компьютером"; display: block; margin-top: 6px; font-size: 12px; color: var(--muted); }
+
+/* плашка: открыт микрофон / нет связи — не скрывается */
+.phone-bar { display: flex; align-items: center; gap: 8px; padding: 8px 12px; font-size: 13px; border-bottom: 1px solid var(--line); }
+.phone-bar[hidden] { display: none; }
+.phone-bar.talk { background: color-mix(in srgb, #eb4034 22%, var(--bg)); }
+.phone-bar.down { background: color-mix(in srgb, var(--muted) 18%, var(--bg)); color: var(--muted); }
+.phone-bar .mic-dot { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: #eb4034; color: #fff; flex: none; }
+.phone-bar .txt { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.phone-bar button { padding: 7px 12px; border-radius: 10px; background: var(--panel-2); border: 1px solid var(--line); color: var(--fg); font: inherit; font-size: 13px; }
+.phone-bar button.off { background: #eb4034; color: #fff; border-color: transparent; }
+
+/* лист режимов */
+.sheet { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: flex; align-items: flex-end; z-index: 50; }
+.sheet[hidden] { display: none; }
+.sheet-body { width: 100%; max-height: 94%; overflow-y: auto; overscroll-behavior: contain; background: var(--bg); border-top: 1px solid var(--line); border-radius: 18px 18px 0 0; padding: 10px 8px max(14px, env(safe-area-inset-bottom)); }
+.sheet .row { display: flex; align-items: center; gap: 14px; width: 100%; padding: 14px 14px; border-radius: 12px; background: none; border: none; color: var(--fg); font: inherit; text-align: left; }
+.sheet .row.active { background: color-mix(in srgb, var(--accent) 22%, transparent); color: var(--accent); }
+.sheet .row svg { flex: none; }
+.sheet .phone-settings { padding: 16px 16px max(22px, env(safe-area-inset-bottom)); }
+.sheet-title { display: flex; justify-content: space-between; align-items: center; font-size: 17px; gap: 8px; }
+.sheet-title button { padding: 11px 14px; font: inherit; font-size: 14px; border-radius: 12px; background: var(--panel-2); color: var(--accent); }
+.phone-settings h3 { margin: 19px 0 9px; color: var(--accent); font-size: 13px; }
+.output-list { padding: 4px; background: var(--panel-2); border-radius: 16px; }
+.output-list .row { gap: 10px; padding: 12px; }
+.output-list .row::before {
+  content: ""; width: 16px; height: 16px; border-radius: 50%; flex: none;
+  border: 2px solid var(--muted); background: transparent; box-sizing: border-box;
+}
+.output-list .row.active::before { border: 5px solid var(--accent); }
+.output-list small { display: block; font-size: 12px; margin-top: 4px; color: var(--muted); line-height: 1.4; }
+#phone-route { font-size: 12px; color: var(--muted); line-height: 1.45; margin: 10px 3px; }
+#phone-context { font-size: 14px; font-variant-numeric: tabular-nums; }
+.phone-bar button.mic-dot { width: 42px; height: 42px; padding: 0; }
+.phone-bar .mic-dot[aria-pressed=true] { background: var(--panel-2); color: var(--accent); }
+#voice-volume { display: block; width: 100%; min-height: 40px; accent-color: var(--accent); }
+.sheet .phone-settings { overflow-x: hidden; }
+.phone-settings > button { margin:10px 0 0; padding:10px 12px; font: inherit; color:var(--accent); background:var(--panel-2); border:1px solid var(--line); border-radius:10px; }
+#voice-volume { margin:0; padding:0; }

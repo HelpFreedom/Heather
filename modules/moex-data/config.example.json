@@ -1,0 +1,8 @@
+{
+  "iss_base": "https://iss.moex.com/iss",
+  "proxy": "",
+  "timeout_sec": 15,
+  "tickers": [
+    "DEMO"
+  ]
+}

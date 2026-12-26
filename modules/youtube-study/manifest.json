@@ -1,0 +1,40 @@
+{
+  "name": "youtube-study",
+  "title": "YouTube для самообучения",
+  "version": "1.0.0",
+  "description": "Извлечение материалов из видео по запросу для дальнейшего изучения.",
+  "permissions": [
+    "network",
+    "exec",
+    "write_files"
+  ],
+  "test": [
+    "python3",
+    "-B",
+    "-m",
+    "unittest",
+    "-q"
+  ],
+  "settings": [
+    {
+      "key": "enabled",
+      "file": "config.json",
+      "type": "bool",
+      "default": true,
+      "title": "Искать видео для самообучения",
+      "about": "К обычному поиску добавляются подходящие видео с доступными субтитрами."
+    },
+    {
+      "key": "priority_bonus_pct",
+      "file": "config.json",
+      "type": "int",
+      "min": 0,
+      "max": 20,
+      "step": 1,
+      "unit": "%",
+      "default": 5,
+      "title": "Прибавка к рейтингу подходящего видео",
+      "about": "Влияет на отбор источников. Уверенность определяется проверкой прочитанного материала."
+    }
+  ]
+}

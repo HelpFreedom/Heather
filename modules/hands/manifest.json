@@ -1,0 +1,124 @@
+{
+  "name": "hands",
+  "title": "Руки: программы, мышь и клавиатура",
+  "version": "1.1.0",
+  "description": "Управление окнами, мышью и клавиатурой Wayland. Доступ распространяется на весь рабочий стол.",
+  "permissions": [
+    "exec",
+    "input",
+    "read_system",
+    "screen",
+    "write_files"
+  ],
+  "tools": [
+    "python3",
+    "tools.py"
+  ],
+  "test": [
+    "python3",
+    "-B",
+    "-m",
+    "unittest",
+    "-q"
+  ],
+  "settings": [
+    {
+      "key": "yield_sec",
+      "file": "config.json",
+      "type": "int",
+      "min": 3,
+      "max": 120,
+      "step": 1,
+      "unit": "с",
+      "default": 15,
+      "title": "Сколько секунд ты не должен трогать ввод",
+      "about": "Она действует мышью и клавиатурой, только если ты столько секунд подряд не трогал клавиатуру и мышь. Твоё движение обрывает её действие."
+    },
+    {
+      "key": "wait_sec",
+      "file": "config.json",
+      "type": "int",
+      "min": 5,
+      "max": 600,
+      "step": 5,
+      "unit": "с",
+      "default": 60,
+      "title": "Сколько ждать твоей паузы",
+      "about": "Если ты всё это время за вводом, она отступает и говорит об этом (и не навязывается чаще раза в несколько минут)."
+    }
+  ],
+  "operations": {
+    "hands_status": {
+      "action": "hands_status",
+      "effect": "read",
+      "confirm": "result",
+      "retry": "read"
+    },
+    "hands_launch": {
+      "action": "hands_launch",
+      "effect": "external",
+      "confirm": "result",
+      "retry": "never"
+    },
+    "hands_windows": {
+      "action": "hands_windows",
+      "effect": "read",
+      "confirm": "result",
+      "retry": "read"
+    },
+    "hands_look": {
+      "action": "hands_look",
+      "effect": "local",
+      "confirm": "result",
+      "retry": "never"
+    },
+    "hands_find": {
+      "action": "hands_find",
+      "effect": "read",
+      "confirm": "result",
+      "retry": "read"
+    },
+    "hands_click": {
+      "action": "hands_click",
+      "effect": "external",
+      "confirm": "result",
+      "retry": "never"
+    },
+    "hands_type": {
+      "action": "hands_type",
+      "effect": "external",
+      "confirm": "result",
+      "retry": "never"
+    },
+    "hands_key": {
+      "action": "hands_key",
+      "effect": "external",
+      "confirm": "result",
+      "retry": "never"
+    },
+    "hands_scroll": {
+      "action": "hands_scroll",
+      "effect": "external",
+      "confirm": "result",
+      "retry": "never"
+    },
+    "hands_drag": {
+      "action": "hands_drag",
+      "effect": "external",
+      "confirm": "result",
+      "retry": "never"
+    },
+    "hands_close": {
+      "action": "hands_close",
+      "effect": "external",
+      "confirm": "result",
+      "retry": "never"
+    },
+    "hands_forget": {
+      "action": "hands_forget",
+      "effect": "local",
+      "confirm": "result",
+      "retry": "never"
+    }
+  }
+}

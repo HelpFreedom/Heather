@@ -1,0 +1,80 @@
+{
+  "name": "gearcube-guard",
+  "title": "Присмотр за шестерёнчатым кубом",
+  "version": "1.2.0",
+  "description": "Контроль состояния совместимого устройства Gearcube.",
+  "permissions": [
+    "exec",
+    "network",
+    "read_system"
+  ],
+  "sensor": [
+    "python3",
+    "sensor.py"
+  ],
+  "tools": [
+    "python3",
+    "tools.py"
+  ],
+  "test": [
+    "python3",
+    "-B",
+    "-m",
+    "unittest",
+    "-q"
+  ],
+  "settings": [
+    {
+      "key": "enabled",
+      "file": "config.json",
+      "type": "bool",
+      "default": true,
+      "title": "Управление кубом включено",
+      "about": "Выключи, если уносишь куб на доработку: модуль перестанет слать ему команды."
+    }
+  ],
+  "operations": {
+    "gearcube_status": {
+      "action": "gearcube_status",
+      "effect": "read",
+      "confirm": "result",
+      "retry": "read"
+    },
+    "gearcube_stop": {
+      "action": "gearcube_stop",
+      "effect": "external",
+      "confirm": "result",
+      "retry": "never"
+    },
+    "gearcube_start": {
+      "action": "gearcube_start",
+      "effect": "external",
+      "confirm": "result",
+      "retry": "never"
+    },
+    "gearcube_rpm": {
+      "action": "gearcube_rpm",
+      "effect": "external",
+      "confirm": "result",
+      "retry": "never"
+    },
+    "gearcube_pwr": {
+      "action": "gearcube_pwr",
+      "effect": "external",
+      "confirm": "result",
+      "retry": "never"
+    },
+    "gearcube_dir": {
+      "action": "gearcube_dir",
+      "effect": "external",
+      "confirm": "result",
+      "retry": "never"
+    },
+    "gearcube_set": {
+      "action": "gearcube_set",
+      "effect": "external",
+      "confirm": "result",
+      "retry": "never"
+    }
+  }
+}
