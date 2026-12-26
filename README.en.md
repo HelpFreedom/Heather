@@ -11,7 +11,7 @@
 
 Heather is a personal AI companion for a Linux desktop, with an Android client. Start a conversation at your desk, attach a file, pause a task and pick it up on your phone. The desktop app manages memory, the task queue and connected tools. The interface is primarily in Russian.
 
-[Models](#which-models-heather-uses) · [Memory](#how-heather-uses-memory) · [Self-learning](#how-self-learning-works) · [First run](#first-run) · [Model setup](#model-setup) · [Modules](#modules) · [Android](#android) · [Privacy](#privacy-and-verification) · [Diagnostics](#diagnostics)
+[Models](#which-models-heather-uses) · [Memory](#how-heather-uses-memory) · [Self-learning](#how-self-learning-works) · [First run](#first-run) · [Model setup](#model-setup) · [Modules](#modules) · [Music](#music-player-and-personal-radio) · [Android](#android) · [Privacy](#privacy-and-verification) · [Diagnostics](#diagnostics)
 
 ![Heather alongside the storyboard, choosing a cover frame](docs/media/workspace.jpg)
 
@@ -39,7 +39,7 @@ The core runs `claude -p`. Claude Code acts as a client, maintaining the session
 | --- | --- | --- | --- |
 | `chat` | Conversation, session summaries, diary entries and text-based study steps | Claude Sonnet · `sonnet` | GLM-5.3 Flash · `glm-5.3-flash[1m]` |
 | `deep` | An explicit request for deeper reasoning, such as “подумай как следует” | Claude Opus · `opus` | GLM-5.4 · `glm-5.4[1m]` |
-| `nerves` | Assessing events, deciding whether a follow-up is warranted and running short checks | Claude Haiku · `haiku` | GLM-5.3 · `glm-5.3[1m]` |
+| `nerves` | Assessing events, deciding on follow-ups, running short checks and matching recordings in [personal radio](#music-player-and-personal-radio) | Claude Haiku · `haiku` | GLM-5.3 · `glm-5.3[1m]` |
 | `frame` | Visual steps during research and the optional camera-based presence check | Claude Haiku · `haiku` | GLM-5.3 Flash · `glm-5.3-flash[1m]` |
 
 The last column lists identifiers from one configuration. Model availability, image support, context limits and pricing depend on the provider. If you omit `frame`, Heather uses the `nerves` model for that role.
@@ -470,7 +470,7 @@ Restart Heather and ask for a reminder to check the tea in five minutes. Other e
 | [youtube-study](modules/youtube-study/) | Include relevant videos with available subtitles in assigned research. |
 | [image-gen](modules/image-gen/) | Paid image generation and editing with reference images. |
 | [ears](modules/ears/) | Analyze audio from apps or the microphone. Transcription uses local models. |
-| [music-player](modules/music-player/) | Player, queue, radio, volume and music preferences. |
+| [music-player](modules/music-player/) | [Personal radio, queue, playlists and music preferences](#music-player-and-personal-radio). |
 | [work-watch](modules/work-watch/) | Screen captures and OCR with permission. Check what is visible on screen. |
 | [point-overlay](modules/point-overlay/) | Highlight a region above Wayland windows. |
 | [hands](modules/hands/) | Control windows, keyboard and mouse across the desktop session. |
@@ -480,6 +480,120 @@ Restart Heather and ask for a reminder to check the tea in five minutes. Other e
 | [gearcube-guard](modules/gearcube-guard/) | Monitor a compatible Gearcube device. |
 
 [Firefox integration](app/heather/firefox.py) lives in the core. Heather asks for permission to connect or start the browser and manages her own tabs over a local WebDriver BiDi connection. Some work-site actions use a [separate configuration example](config/browser-work-sites.example.json). Website access and page contents can be sensitive. Start with a public page that needs no login.
+
+</details>
+
+## Music player and personal radio
+
+The [player](modules/music-player/) plays audio on your computer. Ask for a specific recording, queue music for the evening or let personal radio choose the next track. Heather uses your feedback to adjust recommendations to your activity and makes room for conversation while music is playing.
+
+> “I’m editing a video. Play quiet instrumental music for forty minutes. I’ll mark the tracks I like.”
+
+Heather can send the player the tags “work” and “instrumental” through `music_context`, start radio and set a 40-minute sleep timer once playback begins. Context duration and stop time are independent. Click **«Зашло»** (Liked it) below the chat when you enjoy a track. If you just want a change of mood, say “Try a different direction without a dislike.” Radio can reorder upcoming tracks while keeping the current recording eligible for future sessions.
+
+### Install and check the player
+
+Prepare your profile following [First run](#first-run), stop Heather and run the commands from the project root. The player uses `mpv` for playback, `yt-dlp` for search and audio retrieval, and `pactl` and `parec` with PulseAudio or a compatible PipeWire server. The optional `playerctl` utility helps detect another active player through MPRIS.
+
+```bash
+command -v mpv yt-dlp pactl parec
+bin/heather-module install modules/music-player
+python3 -B heather/modules/music-player/tools.py --ui status
+```
+
+The first command should print paths to four programs. The final command returns local status as JSON. Expect `"ok": true` and `"playing": false` before starting music. Start Heather in regular mode and ask for a familiar recording by artist and title. Direct requests work without prior likes.
+
+During playback the [player panel](app/heather/music_panel.py) appears below the chat with the title, position and duration. Its buttons let you change tracks, pause playback and rate recordings. Three sliders separately control music volume, Heather’s voice and the background level while she speaks. [Panel commands](modules/music-player/ui.py) run locally without a language model request.
+
+### What to ask for
+
+| Example request, translated from Russian | Player behavior |
+| --- | --- |
+| “Play some music” | When idle, `music_play` enables radio and requests the next track. Manual requests come first. Initial selection can take time. |
+| “Play this recording once” | Heather can pass `loop=false` for a title or YouTube link. A direct request loops by default when radio is off. With radio on, selection continues after one play. |
+| “Add this to the queue and show me what’s next” | `music_queue` inserts the item after earlier manual requests and before radio tracks. When stopped, use `music_next` to start the queue. |
+| “Go back to the previous track” | `music_prev` can go back through up to 20 tracks. The current track moves to the front of the queue. Going back does not count as a skip. |
+| “Save what’s playing and the queue as Editing” | `playlist_save` stores the list. Saving under the same name replaces it. |
+| “Make a playlist of 12 quiet tracks for work. Call it Focus” | `music_build_playlist` searches and saves a selection without starting playback. Ask to play Focus so `playlist_play` replaces the queue and starts its first track. |
+| “Turn off radio and keep my tracks” | `music_autoplay` with `on=false` removes radio suggestions from the queue. The current track and manual requests remain. |
+| “Stop the music” | `music_stop` fades out playback, closes the player, turns off radio and clears the sleep timer. Manual requests stay in the queue. |
+
+<details>
+<summary><strong>From a chat request to playback, queues and saved playlists</strong></summary>
+
+1. For a chat request Heather selects one of the module’s 23 [MCP tools](modules/music-player/tools.py). The [player](modules/music-player/player.py) checks for screen recording, voice chat and other active audio streams before starting.
+2. For a known ID the player first looks for a local file. For a text request it checks up to three YouTube results through `yt-dlp`. You can specify a YouTube URL or video ID. The player filters out live streams and recordings longer than three hours. If the primary source is unavailable, some requests can fall back to a SoundCloud search with title and duration checks. The player accepts direct links only to YouTube.
+3. `mpv` plays the file without opening a window. The player checks that the process responds over a local socket and has an audio stream in PipeWire. It allows up to 18 seconds for startup after the file is available. [The core checks for confirmation](app/heather/outcomes.py) before reporting success.
+4. A background process monitors track completion, the queue, volume and the timer. It can prepare the next track while the current one plays. The panel reads `state/now.json`, updated roughly once per second during playback.
+
+The queue holds up to 100 entries. A playlist stores titles and identifiers or queries. Saving it alone does not guarantee that every track is available offline. You can keep up to 50 named lists, inspect them with `playlist_list` and remove one with `playlist_delete`. Automatic playlist building takes a target of 3–40 tracks, defaulting to 15. If the search budget runs out, Heather reports how many tracks qualified.
+
+</details>
+
+<details>
+<summary><strong>How radio picks the next track and when it calls an AI model</strong></summary>
+
+The [radio rules](modules/music-player/radio.py) run locally. The player filters out unsuitable recordings and ranks eligible candidates using preferences and recent history.
+
+- **Discovery.** Liked artists and tags provide starting points. The [recommendation module](modules/music-player/recommendations.py) can use MusicBrainz to identify an artist and ListenBrainz to find related artists and recordings by tag. Other candidates come from artist searches, past likes and the local library.
+- **Verification.** Single-track radio selects recordings between 2 and 12 minutes long. Filters aim to exclude full albums, compilations, trailers and tutorials. Matching considers title, artist, duration and signs of an alternate version. Recording IDs and normalized titles help detect duplicates across uploads.
+- **Variety.** Automatic selection excludes repeats from the last seven days. An artist may appear at most twice in a row and three times in a 12-track window. Standard radio favors discovery every third selection. Direct requests and queue additions have a separate 72-hour repeat check. For an explicit request to repeat that specific track, Heather can use `repeat=true`. The `loop` setting controls looping the current track.
+- **Buffer.** Standard radio aims for around 35 minutes of prepared music with a limit of 18 radio tracks. Refill speed depends on connectivity and available candidates. Turning off radio or changing context discards outdated selection results. Simply clearing the queue leaves radio free to refill it if still enabled.
+
+**Extended mode** is enabled by setting `radio_similarity_trial` to `true` in `heather/modules/music-player/state/config.json`. The verified deployment uses this mode. A clean installation without that field uses standard selection. Extended mode uses ListenBrainz Labs and Soundalike for similar recordings and Deezer for metadata, discographies and related artists. It checks for repeating pairs of artists and favors switching to ready files while replenishing the buffer in the background.
+
+When matching a recording to search results is difficult in extended mode and at least four radio tracks are ready, the background process can call the [catalog assistant](app/heather/catalog_match.py). The `nerves` model receives metadata for the target recording and up to four candidates, including titles, durations and artist or channel names. It can select a candidate or decline. The module verifies the metadata again. This call can consume tokens. Set `radio_claude_catalog_matching` to `false` in the same file to disable it.
+
+</details>
+
+<details>
+<summary><strong>How the player learns your taste and interprets skips and dislikes</strong></summary>
+
+The player has its own [preference profile](modules/music-player/prefs.py) in `heather/modules/music-player/state/taste.json`. It persists across chat sessions. Calculating music preferences works without E5 or Qwen.
+
+| Action | Effect on recommendations |
+| --- | --- |
+| **«Зашло»** (Liked it) or `music_like` | A strong positive signal for the current or last track. You can add your own tags and a note. |
+| **«Не зашло»** (Didn’t like it) or `music_dislike` | Excludes the recording from radio. Press Next if you also want to switch immediately. Explicitly ask to exclude the entire artist to use `scope="artist"`. |
+| “Next” | The fraction heard matters. An early skip has more negative weight. Finishing a track gives a modest positive signal. |
+| “Skip without rating” | `music_next` with `reason="neutral"` changes tracks without recording a taste signal. |
+| “Try something completely different” | `reason="variety"` reduces the priority of the current direction for the next hour without blocking the artist. |
+
+Rating the same recording again replaces its previous explicit rating. General preference weights start at +3 for a like, −4 for a dislike, +0.5 for a finish and −0.5 for a skip. Contributions halve after 30 days. Radio also scores each listening event separately. For example, pressing Next a quarter of the way through a track scores −1.6, while doing so three quarters through scores 0. Explicit feedback takes priority over an implicit signal for the same play.
+
+**Context helps distinguish activities.** Different music may suit video editing and a quiet evening. Heather can use `music_context` to set temporary tags for 10–720 minutes, defaulting to three hours. Changing tags refreshes the radio buffer while preserving manual requests. The player considers time of day, weekends and the sleep timer. With compatible compositor protocols, the [desktop sensor](modules/music-player/desk.py) adds the active application class and an idle flag after three minutes without input. It does not read window titles, individual keystrokes or conversations.
+
+With at least three signals in similar conditions, the player adds twice the context-specific weight to the general artist and tag weights. Until then, time and activity hints guide selection. Ask Heather what she has learned about your music taste. The `music_taste` summary reports ratings, changes in preferences and the share of repeats.
+
+**Starting with your own ratings.** If the file is missing, the module initializes two sample ratings. For a blank profile, create `heather/modules/music-player/state/taste.json` after installing the module and before first use. Preserve any existing file with your ratings.
+
+```json
+{"likes": [], "dislikes": [], "events": []}
+```
+
+Request a specific recording by a known artist and mark it if you enjoy it. Radio needs at least one recognized, eligible artist with a like. A compilation channel may not count as an artist.
+
+</details>
+
+<details>
+<summary><strong>When music fades, pauses and resumes</strong></summary>
+
+- **Heather reads a reply aloud.** After 0.5 seconds of speech, music fades to 30% of the chosen level. At volume 40 the background drops to 12. It starts returning to 40 after 1.5 seconds of silence. This setting is independent of the main volume.
+- **You start a video or call.** The [level check](modules/music-player/audio_levels.py) can measure a 100 ms sample from an output stream in memory. By default, 1.5 seconds of continuous audio from another app triggers a fade and pause. Four quiet seconds allow playback to resume. Short notifications are filtered out. A prolonged automatic pause can end the session after three hours.
+- **Voice chat, walk mode or screen recording.** Voice modes pause music by default until the mode ends. When the player detects screen recording, it blocks a new start and pauses existing playback. A manual pause via `music_pause` takes priority. Use the button or ask Heather to resume with `music_resume`.
+- **Sleep timer.** During playback `music_sleep` accepts 1–600 minutes. The countdown continues while paused. Set it to `0` to cancel. It controls only music and leaves regular reminders unchanged.
+
+`music_volume` saves the selected level for future sessions. Music volume defaults to 45 and is capped at 80. Ask Heather for the player status to run `music_status`. If playback did not resume, check the pause reason, chat mode, timer and audio stream. `music_duck` reports automatic pause settings. `music_duck_voice` reports speech attenuation and voice chat pause settings. Use `music_voice_mode` to check whether the player detected voice mode.
+
+</details>
+
+<details>
+<summary><strong>Local music and history, network activity and troubleshooting</strong></summary>
+
+- In `heather/modules/music-player/state/`, `player.json` holds the queue, `playlists.json` saved lists, `history.json` playback history, `taste.json` feedback, `context.json` temporary tags and `config.json` settings. A separate playback history lives in `heather/tmp/music-player/plays.json`.
+- Ready audio files remain in `heather/tmp/music/` and can be reused without a new download. The default `library_max_gb` target is 6 GB. Above the limit, cleanup removes the least recently played files first. It protects the current track, queued files and prepared reserves. A separate rule removes unfinished downloads older than a day.
+- External services can receive search queries, artist names, titles, music tags and identifiers. The catalog assistant receives candidate metadata without audio files or your full taste profile. Even while idle, the module may prepare two starter tracks on the first tool request or after playback stops. This can cause network activity without playing audio.
+- If radio is waiting, check `radio_buffer` (radio tracks on disk), `radio_ready_seconds` (seconds of prepared queue) and `radio_retry_seconds` (time until the next attempt) in the `--ui status` output. For an empty buffer, check source availability, recognized artists with likes and repeat limits. Status information and logs may contain titles and personal notes.
 
 </details>
 
@@ -521,6 +635,7 @@ The app sends prompts and retrieved context to your configured model. Voice, ima
 | E5, Qwen, Whisper, CLIP | Inference runs on the PC after installation. The voice chat worker handles audio in memory. | Installation downloads models and packages. Transcripts and selected passages may be included in the chat model request. |
 | Speech and images | Settings, local credentials and output files | ElevenLabs receives text and a voice ID. The generation service receives prompts and selected images. |
 | Browser, screen and camera | Permissions and feature state | Sites receive requests. Extracted text and frames can reach the model used for analysis. |
+| [Music](#music-player-and-personal-radio) | History, queue, audio files, ratings and tags | Music catalogs and audio sources can receive queries and recording details. When model-assisted matching is enabled, the model can receive candidate titles and durations. |
 | Phone | Pairing data, drafts and the queue on the device | The PC receives messages, audio and uploaded files. Further processing depends on the features you enable. |
 
 `bin/heather-ctl new-session` starts a fresh session while preserving history and memory. To delete a time range from the conversation, the [control utility](bin/heather-ctl) offers `forget` with a count preview. Review diary entries, notes, attachments, local Git history, backups and provider policies separately. Share a clean source checkout and use anonymized examples in reports.
