@@ -1,5 +1,12 @@
 # Heather
 
+<p>
+  <a href="https://www.youtube.com/@Black_Triangle"><img src=".github/channels/youtube.svg" alt="YouTube" width="132" height="36"></a>
+  <a href="https://t.me/black_triangle_tg"><img src=".github/channels/telegram.svg" alt="Telegram" width="132" height="36"></a>
+  <a href="https://max.ru/black_triangle_tg"><img src=".github/channels/max.svg" alt="MAX" width="132" height="36"></a>
+  <a href="https://vkvideo.ru/@club236684424"><img src=".github/channels/vk-video.svg" alt="VK Видео" width="132" height="36"></a>
+</p>
+
 **Русский** · [English](README.en.md) · [Интервью из 150 вопросов](docs/PROFILE.md)
 
 Heather — персональный ИИ-компаньон для Linux с клиентом для Android. Начни разговор у рабочего стола, отправь в чат материалы, поставь поручение на паузу и вернись к нему с телефона. Память, очередь дел и подключённые инструменты ведёт приложение на компьютере.
@@ -106,12 +113,3 @@ bin/heather-module install modules/heather-timers
 ```bash
 (cd app && python3 -B -m unittest discover -s tests -t . -q)
 ```
-
-## Чёрный Треугольник
-
-<p>
-  <a href="https://www.youtube.com/@Black_Triangle"><img src=".github/channels/youtube.svg" alt="YouTube · Чёрный Треугольник" width="132" height="36"></a>
-  <a href="https://t.me/black_triangle_tg"><img src=".github/channels/telegram.svg" alt="Telegram · Чёрный Треугольник" width="132" height="36"></a>
-  <a href="https://max.ru/black_triangle_tg"><img src=".github/channels/max.svg" alt="MAX · Чёрный Треугольник" width="132" height="36"></a>
-  <a href="https://vkvideo.ru/@club236684424"><img src=".github/channels/vk-video.svg" alt="VK Видео · Чёрный Треугольник" width="132" height="36"></a>
-</p>

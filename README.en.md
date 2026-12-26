@@ -1,5 +1,12 @@
 # Heather
 
+<p>
+  <a href="https://www.youtube.com/@Black_Triangle"><img src=".github/channels/youtube.svg" alt="YouTube" width="132" height="36"></a>
+  <a href="https://t.me/black_triangle_tg"><img src=".github/channels/telegram.svg" alt="Telegram" width="132" height="36"></a>
+  <a href="https://max.ru/black_triangle_tg"><img src=".github/channels/max.svg" alt="MAX" width="132" height="36"></a>
+  <a href="https://vkvideo.ru/@club236684424"><img src=".github/channels/vk-video-en.svg" alt="VK Video" width="132" height="36"></a>
+</p>
+
 [Русский](README.md) · **English** · [150-question interview](docs/PROFILE.en.md)
 
 Heather is a personal AI companion for a Linux desktop, with an Android client. Start a conversation at your desk, attach a file, pause a task and pick it up on your phone. The desktop app manages memory, the task queue and connected tools. The interface is primarily in Russian.
@@ -106,12 +113,3 @@ Run the core tests without starting the desktop app
 ```bash
 (cd app && python3 -B -m unittest discover -s tests -t . -q)
 ```
-
-## Black Triangle
-
-<p>
-  <a href="https://www.youtube.com/@Black_Triangle"><img src=".github/channels/youtube.svg" alt="YouTube · Black Triangle" width="132" height="36"></a>
-  <a href="https://t.me/black_triangle_tg"><img src=".github/channels/telegram.svg" alt="Telegram · Black Triangle" width="132" height="36"></a>
-  <a href="https://max.ru/black_triangle_tg"><img src=".github/channels/max.svg" alt="MAX · Black Triangle" width="132" height="36"></a>
-  <a href="https://vkvideo.ru/@club236684424"><img src=".github/channels/vk-video-en.svg" alt="VK Video · Black Triangle" width="132" height="36"></a>
-</p>
