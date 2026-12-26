@@ -25,13 +25,29 @@ Heather is a personal AI companion for a Linux desktop, with an Android client. 
 | [![A lake at three times of day](docs/media/storyboard.jpg)](docs/media/storyboard.jpg) | [![Voice mode and messages](docs/media/walk.jpg)](docs/media/walk.jpg) |
 | Ask for “three separate shots of a lake” or “one collage of three scenes”. Requires the image module. | Continue from a paired phone while the desktop stays on and reachable. |
 
-### Exploring memory
+## How Heather uses memory
 
-The map connects notes, events and assignments. Select a node to open an individual record. When you return to a topic, Heather retrieves related material from local notes and conversation history. Basic chat works without a separate retrieval model.
+Yesterday you picked the second frame for the cover of “Quiet Orbit”. Today you ask, “Which frame did we choose, and why?” Heather can look up the original discussion even in a new session.
+
+- **In conversation**, Heather uses recent messages, searches for related notes and retrieves preferences you’ve expressed, such as “I prefer a short checklist when reviewing a video.” Your latest instructions take priority.
+- **During a long break**, Heather can summarize the day. Events and decisions go into a diary (`heather/diary/`), while open tasks and useful techniques go into notes (`heather/memory/`). Chat history and lesson cards live in a local SQLite database.
+- **On the memory map**, open a record to explore its connections to conversations, diary entries and lessons. Keyword search works out of the box. An optional local search model can find similar ideas expressed in different words.
 
 [![Memory graph, filters, search and note list](docs/media/memory.jpg)](docs/media/memory.jpg)
 
-**Background activity.** Research starts on request. Proactive messages and follow-ups share a daily limit of two. Scheduled reminders and timers are independent of that limit.
+### How self-learning works
+
+You choose the topic and Heather researches it in the background. In regular mode (without `--dev`), send this Russian command as a standalone chat message to study audio and video synchronization.
+
+> Начни самообучение по теме «Проверка синхронности звука и изображения»
+
+1. **Research.** Heather breaks the topic into questions and checks its findings against sources. A reusable lesson card records the source, technique, example and conditions where it applies. Questions can stay open when evidence is insufficient. The language model’s weights stay unchanged.
+2. **Application.** Ask how to check audio sync before publishing a video. Heather can combine a relevant lesson with your preference for checklists. You might get three steps — find the frame where the hands meet in a clap, locate the peak in the audio waveform and compare their positions.
+3. **Feedback.** Open the lesson card on the map. When Heather reports using the technique, you can select **«Сработало»** (Worked) or **«Ошибка»** (Error) under **«Последние применения»** (Recent uses). With adaptive search enabled, the map can link a verified lesson to the message where it helped. An error flag prompts Heather to recheck the conditions the next time the lesson comes up.
+
+Send **«Останови самообучение»** to pause research and keep your progress. Run `bin/heather-ctl study` to see the current question. Use `bin/heather-ctl study stats` to see separate counts for lessons retrieved, uses reported and outcomes you confirmed.
+
+Proactive messages and follow-ups share a daily limit of two. Scheduled reminders and timers are independent of that limit.
 
 ## First run
 
